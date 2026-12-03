@@ -6,5 +6,12 @@
     "showcase": "https://www.youtube.com/watch?v=e6OrKBn59nw",
     "percentToQualify": 80,
     "password": "None",
-    "records": []
+    "records": [
+        {
+            "user": "konSBfan",
+            "link": "",
+            "percent": 88,
+            "hz": 180
+        }
+    ]
 }

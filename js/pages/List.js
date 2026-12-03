@@ -61,10 +61,12 @@ export default {
                     ></LevelAuthors>
 
                     <iframe
+                        v-if="video"
                         class="video"
                         id="videoframe"
                         :src="video"
                         frameborder="0"
+                        allowfullscreen
                     ></iframe>
 
                     <ul class="stats">
@@ -246,15 +248,10 @@ export default {
                 return "";
             }
 
-            if (!this.level.showcase) {
-                return embed(this.level.verification);
-            }
+            const videoUrl =
+                this.level.showcase || this.level.verification || "";
 
-            return embed(
-                this.toggledShowcase
-                    ? this.level.showcase
-                    : this.level.verification
-            );
+            return videoUrl ? embed(videoUrl) : "";
         },
     },
 

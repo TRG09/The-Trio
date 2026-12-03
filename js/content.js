@@ -1,32 +1,34 @@
 
 import { round, score } from './score.js';
 
-/**
- * Path to directory containing `_list.json` and all levels.
- * Relative path works with a GitHub Pages project site.
- */
 const dir = 'data';
 
 export async function fetchList() {
     try {
-        const listResult = await fetch(`${dir}/_list.json`);
+        const response = await fetch(`${dir}/_list.json`);
 
-        if (!listResult.ok) {
-            throw new Error(`Failed to load list: ${listResult.status}`);
+        if (!response.ok) {
+            throw new Error(
+                `Could not load _list.json: HTTP ${response.status}`
+            );
         }
 
-        const list = await listResult.json();
+        const paths = await response.json();
+
+        if (!Array.isArray(paths)) {
+            throw new Error('_list.json must contain a JSON array.');
+        }
 
         return await Promise.all(
-            list.map(async (path, rank) => {
+            paths.map(async (path, rank) => {
                 try {
-                    const levelResult = await fetch(`${dir}/${path}.json`);
+                    const response = await fetch(`${dir}/${path}.json`);
 
-                    if (!levelResult.ok) {
-                        throw new Error(`HTTP ${levelResult.status}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
                     }
 
-                    const level = await levelResult.json();
+                    const level = await response.json();
 
                     return [
                         {
@@ -40,28 +42,29 @@ export async function fetchList() {
                     ];
                 } catch (error) {
                     console.error(
-                        `Failed to load level #${rank + 1} ${path}:`,
+                        `Failed to load level #${rank + 1}: ${path}`,
                         error
                     );
+
                     return [null, path];
                 }
             })
         );
     } catch (error) {
-        console.error('Failed to load list:', error);
+        console.error('Failed to load the list:', error);
         return null;
     }
 }
 
 export async function fetchEditors() {
     try {
-        const editorsResults = await fetch(`${dir}/_editors.json`);
+        const response = await fetch(`${dir}/_editors.json`);
 
-        if (!editorsResults.ok) {
-            throw new Error(`Failed to load editors: ${editorsResults.status}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
 
-        return await editorsResults.json();
+        return await response.json();
     } catch (error) {
         console.error('Failed to load editors:', error);
         return null;
@@ -76,19 +79,23 @@ export async function fetchLeaderboard() {
     }
 
     const scoreMap = {};
-    const errs = [];
+    const errors = [];
 
-    list.forEach(([level, err], rank) => {
-        if (err || !level) {
-            errs.push(err);
+    function getUser(username) {
+        return (
+            Object.keys(scoreMap).find(
+                user => user.toLowerCase() === username.toLowerCase()
+            ) || username
+        );
+    }
+
+    list.forEach(([level, error], index) => {
+        if (error || !level) {
+            errors.push(error);
             return;
         }
 
-        // Verification
-        const verifier =
-            Object.keys(scoreMap).find(
-                (u) => u.toLowerCase() === level.verifier.toLowerCase()
-            ) || level.verifier;
+        const verifier = getUser(level.verifier);
 
         scoreMap[verifier] ??= {
             verified: [],
@@ -97,18 +104,14 @@ export async function fetchLeaderboard() {
         };
 
         scoreMap[verifier].verified.push({
-            rank: rank + 1,
+            rank: index + 1,
             level: level.name,
-            score: score(rank + 1, 100, level.percentToQualify),
+            score: score(index + 1, 100, level.percentToQualify),
             link: level.verification,
         });
 
-        // Records
-        (level.records || []).forEach((record) => {
-            const user =
-                Object.keys(scoreMap).find(
-                    (u) => u.toLowerCase() === record.user.toLowerCase()
-                ) || record.user;
+        (level.records || []).forEach(record => {
+            const user = getUser(record.user);
 
             scoreMap[user] ??= {
                 verified: [],
@@ -116,39 +119,35 @@ export async function fetchLeaderboard() {
                 progressed: [],
             };
 
-            const { completed, progressed } = scoreMap[user];
-
             if (record.percent === 100) {
-                completed.push({
-                    rank: rank + 1,
+                scoreMap[user].completed.push({
+                    rank: index + 1,
                     level: level.name,
-                    score: score(rank + 1, 100, level.percentToQualify),
+                    score: score(index + 1, 100, level.percentToQualify),
                     link: record.link,
                 });
-                return;
+            } else {
+                scoreMap[user].progressed.push({
+                    rank: index + 1,
+                    level: level.name,
+                    percent: record.percent,
+                    score: score(
+                        index + 1,
+                        record.percent,
+                        level.percentToQualify
+                    ),
+                    link: record.link,
+                });
             }
-
-            progressed.push({
-                rank: rank + 1,
-                level: level.name,
-                percent: record.percent,
-                score: score(
-                    rank + 1,
-                    record.percent,
-                    level.percentToQualify
-                ),
-                link: record.link,
-            });
         });
     });
 
-    // Calculate each user's total score
-    const res = Object.entries(scoreMap).map(([user, scores]) => {
-        const { verified, completed, progressed } = scores;
-
-        const total = [verified, completed, progressed]
-            .flat()
-            .reduce((prev, cur) => prev + cur.score, 0);
+    const results = Object.entries(scoreMap).map(([user, scores]) => {
+        const total = [
+            ...scores.verified,
+            ...scores.completed,
+            ...scores.progressed,
+        ].reduce((sum, item) => sum + item.score, 0);
 
         return {
             user,
@@ -157,6 +156,7 @@ export async function fetchLeaderboard() {
         };
     });
 
-    // Sort by total score, highest first
-    return [res.sort((a, b) => b.total - a.total), errs];
+    results.sort((a, b) => b.total - a.total);
+
+    return [results, errors];
 }

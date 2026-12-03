@@ -37,7 +37,7 @@ export default {
                         <td
                             class="level"
                             :class="{
-                                'active': selected == i,
+                                'active': selected === i,
                                 'error': !level
                             }"
                         >
@@ -56,6 +56,7 @@ export default {
                     <h1>{{ level.name }}</h1>
 
                     <LevelAuthors
+                        :author="level.author"
                         :creators="level.creators || []"
                         :verifier="level.verifier || 'Unknown'"
                     ></LevelAuthors>
@@ -103,8 +104,8 @@ export default {
 
                     <table class="records">
                         <tr
-                            v-for="record in (level.records || [])"
-                            :key="record.user"
+                            v-for="(record, index) in (level.records || [])"
+                            :key="record.user + '-' + index"
                             class="record"
                         >
                             <td class="percent">
@@ -125,7 +126,7 @@ export default {
                             <td class="mobile">
                                 <img
                                     v-if="record.mobile"
-                                    :src="\`/The-Trio/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`"
+                                    :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`"
                                     alt="Mobile"
                                 >
                             </td>
@@ -151,8 +152,8 @@ export default {
                     <div class="errors" v-show="errors.length > 0">
                         <p
                             class="error"
-                            v-for="error in errors"
-                            :key="error"
+                            v-for="(error, index) in errors"
+                            :key="index"
                         >
                             {{ error }}
                         </p>
@@ -161,11 +162,7 @@ export default {
                     <div class="og">
                         <p class="type-label-md">
                             Website layout made by
-                            <a
-                                href="https://tsl.pages.dev/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
+                            <a href="https://tsl.pages.dev/" target="_blank">
                                 TheShittyList
                             </a>
                         </p>
@@ -180,7 +177,7 @@ export default {
                                 :key="editor.name"
                             >
                                 <img
-                                    :src="\`/The-Trio/assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`"
+                                    :src="\`/assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`"
                                     :alt="editor.role"
                                 >
 
@@ -269,7 +266,7 @@ export default {
             const videoUrl =
                 this.level.showcase || this.level.verification || "";
 
-            if (!videoUrl) {
+            if (typeof videoUrl !== "string" || !videoUrl.trim()) {
                 return "";
             }
 
@@ -278,28 +275,34 @@ export default {
     },
 
     async mounted() {
-        this.list = await fetchList();
-        this.editors = await fetchEditors();
+        try {
+            this.list = await fetchList();
+            this.editors = await fetchEditors();
 
-        if (!this.list) {
-            this.errors = [
-                "Failed to load list. Retry in a few minutes or notify list staff.",
-            ];
-        } else {
-            this.errors.push(
-                ...this.list
-                    .filter(([_, err]) => err)
-                    .map(([_, err]) => {
-                        return `Failed to load level. (${err}.json)`;
-                    })
-            );
+            if (!this.list) {
+                this.errors.push(
+                    "Failed to load list. Retry in a few minutes or notify list staff."
+                );
+                this.list = [];
+            } else {
+                this.errors.push(
+                    ...this.list
+                        .filter(([level, err]) => err || !level)
+                        .map(([level, err]) => {
+                            return `Failed to load level. (${err || "unknown"}.json)`;
+                        })
+                );
 
-            if (!this.editors) {
-                this.errors.push("Failed to load list editors.");
+                if (!this.editors) {
+                    this.errors.push("Failed to load list editors.");
+                }
             }
+        } catch (error) {
+            console.error("Failed to initialize the list page:", error);
+            this.errors.push("Failed to load the list. Check the browser console.");
+        } finally {
+            this.loading = false;
         }
-
-        this.loading = false;
     },
 
     methods: {

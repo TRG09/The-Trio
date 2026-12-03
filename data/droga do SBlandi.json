@@ -1,0 +1,18 @@
+{
+    "id": 133449048,
+    "name": "HAVOC",
+    "creators": ["TRG09"],
+    "verifier": "TRG09",
+    "showcase": "https://www.youtube.com/watch?v=e6OrKBn59nw",
+    "percentToQualify": 56,
+    "password": "Not Copyable",
+    "records": [
+        {
+            "user": "konSBfan",
+            "link": "",
+            "percent": 100,
+            "hz": 240
+        }
+    ]
+
+}

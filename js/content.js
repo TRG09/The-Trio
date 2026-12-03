@@ -3,17 +3,23 @@ import { round, score } from './score.js';
 
 const dir = 'data';
 
+async function fetchJSON(url) {
+    const response = await fetch(url, {
+        cache: 'no-cache'
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            `Failed to load ${url}: HTTP ${response.status}`
+        );
+    }
+
+    return await response.json();
+}
+
 export async function fetchList() {
     try {
-        const response = await fetch(`${dir}/_list.json`);
-
-        if (!response.ok) {
-            throw new Error(
-                `Could not load _list.json: HTTP ${response.status}`
-            );
-        }
-
-        const paths = await response.json();
+        const paths = await fetchJSON(`${dir}/_list.json`);
 
         if (!Array.isArray(paths)) {
             throw new Error('_list.json must contain a JSON array.');
@@ -22,13 +28,7 @@ export async function fetchList() {
         return await Promise.all(
             paths.map(async (path, rank) => {
                 try {
-                    const response = await fetch(`${dir}/${path}.json`);
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
-                    const level = await response.json();
+                    const level = await fetchJSON(`${dir}/${path}.json`);
 
                     return [
                         {
@@ -58,13 +58,7 @@ export async function fetchList() {
 
 export async function fetchEditors() {
     try {
-        const response = await fetch(`${dir}/_editors.json`);
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        return await response.json();
+        return await fetchJSON(`${dir}/_editors.json`);
     } catch (error) {
         console.error('Failed to load editors:', error);
         return null;
@@ -82,10 +76,12 @@ export async function fetchLeaderboard() {
     const errors = [];
 
     function getUser(username) {
+        const name = String(username || 'Unknown');
+
         return (
             Object.keys(scoreMap).find(
-                user => user.toLowerCase() === username.toLowerCase()
-            ) || username
+                user => user.toLowerCase() === name.toLowerCase()
+            ) || name
         );
     }
 
@@ -123,7 +119,11 @@ export async function fetchLeaderboard() {
                 scoreMap[user].completed.push({
                     rank: index + 1,
                     level: level.name,
-                    score: score(index + 1, 100, level.percentToQualify),
+                    score: score(
+                        index + 1,
+                        100,
+                        level.percentToQualify
+                    ),
                     link: record.link,
                 });
             } else {

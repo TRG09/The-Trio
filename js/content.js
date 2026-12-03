@@ -4,17 +4,20 @@ import { round, score } from './score.js';
 const dir = 'data';
 
 async function fetchJSON(url) {
-    const response = await fetch(url, {
-        cache: 'no-cache'
+    const separator = url.includes('?') ? '&' : '?';
+    const freshUrl = `${url}${separator}_=${Date.now()}`;
+
+    const response = await fetch(freshUrl, {
+        cache: 'no-store'
     });
 
     if (!response.ok) {
         throw new Error(
-            `Failed to load ${url}: HTTP ${response.status}`
+            `Could not load ${url}: HTTP ${response.status}`
         );
     }
 
-    return await response.json();
+    return response.json();
 }
 
 export async function fetchList() {

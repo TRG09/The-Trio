@@ -1,6 +1,6 @@
 {
-    "id": 57436521,
-    "name": "SBERNUS",
+    "id": 149117191,
+    "name": "sbernus",
     "creators": ["SilentVoid09"],
     "verifier": "TRG09",
     "verification": "https://drive.google.com/file/d/1xgHqwfUAfktAoAkrDDvlA5qgp65aj1YL/view?usp=sharing",
@@ -8,10 +8,6 @@
     "password": "Not Copyable",
     "records": [
         {
-            "user": "Sample_Victor_1",
-            "link": "https://www.youtube.com/watch?v=MgJeijBGKHU",
-            "percent": 100,
-            "hz": 240
         }
     ]
 }

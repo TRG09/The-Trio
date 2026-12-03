@@ -56,8 +56,8 @@ export default {
                     <h1>{{ level.name }}</h1>
 
                     <LevelAuthors
-                        :creators="level.creators"
-                        :verifier="level.verifier"
+                        :creators="level.creators || []"
+                        :verifier="level.verifier || 'Unknown'"
                     ></LevelAuthors>
 
                     <iframe
@@ -103,7 +103,7 @@ export default {
 
                     <table class="records">
                         <tr
-                            v-for="record in level.records"
+                            v-for="record in (level.records || [])"
                             :key="record.user"
                             class="record"
                         >
@@ -149,7 +149,11 @@ export default {
             <div class="meta-container">
                 <div class="meta">
                     <div class="errors" v-show="errors.length > 0">
-                        <p class="error" v-for="error in errors" :key="error">
+                        <p
+                            class="error"
+                            v-for="error in errors"
+                            :key="error"
+                        >
                             {{ error }}
                         </p>
                     </div>
@@ -157,7 +161,11 @@ export default {
                     <div class="og">
                         <p class="type-label-md">
                             Website layout made by
-                            <a href="https://tsl.pages.dev/" target="_blank">
+                            <a
+                                href="https://tsl.pages.dev/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 TheShittyList
                             </a>
                         </p>
@@ -167,7 +175,10 @@ export default {
                         <h3>List Editors</h3>
 
                         <ol class="editors">
-                            <li v-for="editor in editors" :key="editor.name">
+                            <li
+                                v-for="editor in editors"
+                                :key="editor.name"
+                            >
                                 <img
                                     :src="\`/The-Trio/assets/\${roleIconMap[editor.role]}\${store.dark ? '-dark' : ''}.svg\`"
                                     :alt="editor.role"
@@ -194,30 +205,37 @@ export default {
                         Achieved the record without using hacks (however,
                         FPS bypass is allowed, up to 360fps)
                     </p>
+
                     <p>
                         Achieved the record on the level that is listed on
                         the site - please check the level ID before you
                         submit a record
                     </p>
+
                     <p>
                         Have either source audio or clicks/taps in the video.
                         Edited audio only does not count
                     </p>
+
                     <p>
                         The recording must have a previous attempt and entire
                         death animation shown before the completion, unless
                         the completion is on the first attempt. Everyplay
                         records are exempt from this
                     </p>
+
                     <p>
                         The recording must also show the player hit the
                         endwall, or the completion will be invalidated.
                     </p>
+
                     <p>Do not use secret routes or bug routes</p>
+
                     <p>
                         Do not use easy modes, only a record of the
                         unmodified level qualifies
                     </p>
+
                     <p>
                         Once a level falls onto the Legacy List, we accept
                         records for it for 24 hours after it falls off,
@@ -251,7 +269,11 @@ export default {
             const videoUrl =
                 this.level.showcase || this.level.verification || "";
 
-            return videoUrl ? embed(videoUrl) : "";
+            if (!videoUrl) {
+                return "";
+            }
+
+            return embed(videoUrl);
         },
     },
 

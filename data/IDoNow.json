@@ -7,11 +7,11 @@
     "percentToQualify": 100,
     "password": "None",
     "records": [
-    {
-        "user": "SilentVoid09",
-        "link": "",
-        "percent": 100,
-        "hz": 60
-    }
+        {
+            "user": "SilentVoid09",
+            "link": "",
+            "percent": 100,
+            "hz": 60
+        }
     ]
 }

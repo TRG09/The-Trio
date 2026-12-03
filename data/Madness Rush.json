@@ -6,5 +6,12 @@
     "showcase": "https://www.youtube.com/watch?v=e6OrKBn59nw",
     "percentToQualify": 100,
     "password": "None",
-    "records": []
+    "records": [
+        {
+            "user": "SilentVoid09",
+            "link": "",
+            "percent": 100,
+            "hz": 60
+        }
+    ]
 }

@@ -8,15 +8,16 @@
     "password": "None",
     "records": [
         {
+            "user": "konSBfan",
+            "link": "",
+            "percent": 100,
+            "hz": 180
+        },
+        {
             "user": "SilentVoid09",
             "link": "",
             "percent": 98,
             "hz": 60
-        }
-    {
-            "user": "KonSBfan",
-            "link": "",
-            "percent": 100,
-            "hz": 180
-        }]
+        },
+    ]
 }
